@@ -1,0 +1,760 @@
+
+
+<!--Falk Schmidt
+
+  Stand 08. November 2026
+//
+// WetterDaten_V_2.html
+
+//  Created by Falk Schmidt (Benutzer) 18. September 2026.
+//  07. Oktober 2026
+
+vom Orginal Ende.html dies ist die Weiterentwicklung
+16. Oktober 2022
+
+Dies ist ein Versuch: 28. Juli 2025
+    wie bei programmieren mit c Programmteile "auszulagern"
+    um eine bessere Übersicht zu erhalten
+Dies ist eine Kopie von RPi-4B-und_weiter_Kopie.html  25. Juli 2025
+
+RPi-4B-und_weiter_Kopie.html  25. Juli 2025
+weiterentwicklung von
+    RPi-4B-2-Beide-V3Kopie.html  17. Juni 2025
+
+---------------------------------------------------------------------------------
+Mit dem Button "Daten abrufen" wird
+    Test_1.php aufgerufen - - -> Befehl tail -1440 die lezten Daten aus dem File
+    nach   WetterDaten_1_letzte_Daten_ausFile_lesen.js  - - ->  wetterdaten Array
+    die letzte Zeile wird direkt angzeig
+    mit Temperatur, Luftdruck ...... wird die jeweilge Kurvr des aktuelle / letzten
+    Tag angezeigt
+
+
+
+aufgerufen
+-->
+
+
+<!-- html html html html html   START  Seite darstellen html html html html html -->
+<!-- Ab hier wird das Aussehen der Darstellung der Darstellung der
+       Wetterdaten "programmiert" -->
+
+<!DOCTYPE html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+<haed>
+    <style>
+        .button {
+          background-color: #4CAF50; /* Green */
+          border: none;
+          color: white;
+          padding: 5px 30px;
+          text-align: center;
+          text-decoration: none;
+          display: inline-block;
+          font-size: 20px;
+          margin: 4px 2px;
+          transition-duration: 0.4s;
+          cursor: pointer;
+        }
+
+        .button1 {
+          background-color: white;
+          color: black;
+          border: 2px solid #4CAF50;
+        }
+
+        .button1:hover {
+          background-color: #4CAF50;
+          color: white;
+        }
+
+        .button2 {
+          background-color: white;
+          color: black;
+          border: 2px solid #008CBA;
+        }
+
+        .button2:hover {
+          background-color: #008CBA;
+          color: white;
+        }
+
+        .button3 {
+          background-color: white;
+          color: black;
+          border: 2px solid #f44336;
+        }
+
+        .button3:hover {
+          background-color: #f44336;
+          color: white;
+        }
+
+        .button4 {
+          background-color: white;
+          color: black;
+          border: 2px solid #e7e7e7;
+        }
+
+        .button4:hover {background-color: #e7e7e7;}
+
+        .button5 {
+          background-color: white;
+          color: black;
+          border: 2px solid #555555;
+        }
+
+        .button5:hover {
+          background-color: #555555;
+          color: white;
+        }
+        
+        .buttonSelect {
+          background-color: white;
+          font-size: 20px;
+        }
+        
+        /* neu 9. September 2025 */
+        
+        /* für beide Wetterfiles          tmp_2.html*/
+        
+      /* Eingabezeile */
+      #wetterFormFields {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: flex-start;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .form-group label {
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      .form-group input {
+        width: 250px;
+      }
+
+      /* Buttonzeile */
+      .button-row {
+        margin-top: 20px;
+        display: flex;
+        gap: 15px;
+      }
+
+      #output, #verarbeitung {
+        margin-top: 20px;
+        white-space: pre-wrap;
+        font-family: monospace;
+      }
+      #verarbeitung {
+        color: blue;
+      }
+        
+        #output_2, #verarbeitung_2 {
+          margin-top: 20px;
+          white-space: pre-wrap;
+          font-family: monospace;
+        }
+        #verarbeitung_2 {
+          color: green;
+        }
+   </style>
+    
+<style>{
+   box-sizing: border-box;
+   }
+   body {
+      font-family: Arial, Helvetica, sans-serif;
+   }
+   
+   /* Style the header */
+   header {
+      background-color: #33cc33;
+      padding: 30px;
+      text-align: center;
+      font-size: 35px;
+      color: black;
+   }
+    
+    .flexDaten {
+        display: flex;
+    }
+   
+.flex-container {
+    justify-content: center;
+    display: flex;
+   }
+   
+   .flex-container > div {
+       background-color:  #f1f1f1;
+       margin: 1px;
+       font-size: 30px;
+       padding: 10px;
+       font-weight: bold;
+   }
+    .IP > div{
+        font-size: 20px;
+    }
+</style>
+</haed>
+
+<!-- Schriftgröße in der Box Wetterdaten -->
+<header>
+   <h1 style="font-size:100%;"> Wetterdaten  </h1>
+   <h4  style="font-size:35%;"> WetterDaten_V_2.html  RPi-5b-2  14. November 2026</h4>
+   
+   <div id="output_2" style="margin-top:20px; white-space:pre-wrap; font-family:monospace;"></div>
+   
+   <div class="IP"><div id="Quelle"  ></div>
+       <div class="IP"><div  id="InfFil_1" ></div>
+        <div class="flex-container">
+            <div id="flex_Datum" ></div>
+            <div id="flex_Zeit" ></div>
+            <div id="flex_Temp"></div>
+            <div id="flex_Feucht"></div>
+            <div id="flex_Druck"></div>
+            <div id="flex_Druck_0"></div>
+            <div id="flex_Luft_Quali"></div>
+            <div id="flex_Luft_Quali_Text"></div>
+        </div>
+        
+    <div class="IP"><div id="Quelle_2"  ></div>
+        <div class="IP"><div  id="InfFil_2" ></div>
+            <div class="flex-container">
+            <div id="flex_Datum_2" ></div>
+            <div id="flex_Zeit_2" ></div>
+            <div id="flex_Temp_2"></div>
+            <div id="flex_Feucht_2"></div>
+            <div id="flex_Druck_2"></div>
+            <div id="flex_Druck_0_2"></div>
+            <div id="flex_Luft_Quali_2"></div>
+            <div id="flex_Luft_Quali_Text_2"></div>
+        </div>
+</header>
+<!-- XXXX -->
+<br>
+<div class="flexDaten">
+    <div id="Quelle1"></div>
+    <div id="TextKurve"></div>
+    <div id="Datum"></div>
+    <div id="Daten"></div>
+    
+    <div id="Quelle2"></div>
+    <div id="TextKurve2"></div>
+    <div id="Datum2"></div>
+    <div id="Daten2"></div>
+</div>
+    
+<br>
+<!-- für Pfeil Achsenkreuz -->
+<style>
+         .axis {
+             stroke: red;
+             marker-end: url(#markerArrow);
+         }
+</style>
+
+<style>
+    
+div {
+  margin-bottom: 5px;
+  padding: 4px 12px;
+}
+.maus {
+  background-color: #e7f3fe;
+  border-left: 6px solid #2196F3;
+}
+</style>
+
+ <!-- bei width 740 können 12 Stunden dargestellt werden   -->
+ <svg id="WeDat" width="740" height="320" >
+    <rect width="740" height="320" style="fill:rgb(255,255,255);stroke-width:2;stroke:rgb(0,0,0)" />
+   
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="20" height="20" x="0" y="0">
+    <path d="M0,0 v20 h20" stroke="#57c4ff" fill="none" /> </pattern>
+    <marker id="markerArrow" markerWidth="130" markerHeight="13" refx="2"
+         refy="6" orient="auto">
+    <path d="M0,2 l8,4 l-8,4" fill="none" stroke="red" stroke-width="1" /> </marker>
+      
+    <text id="mitteT" x="3" y="155" font-size="14" font-family="Arial"></text>
+    
+    <rect id="DatBereich" x="40" y="0" width="700" height="300" fill="url(#grid)"></rect>
+    <line id="lineMaus_SVG" stroke-width="1" stroke="blue" />
+    
+    <path class="axis" d="M40,300 v-290" />
+    <path class="axis" d="M0,300 h730" />
+    <polyline id="polyline"  style="fill:none;stroke-width:1"/>
+    
+    <text id="maxWert"  x="3" y="12" font-size="14" font-family="Arial" ></text>
+    <text id="Dim"  x="7" y="25" font-size="14" font-family="Arial" ></text>
+    <text id="minWert"  x="3" y="300" font-size="14" font-family="Arial" ></text>
+
+    <text id="DatumA"  x="5" y="319" font-size="14" font-family="Arial" ></text>
+    <text id="ZeitA"  x="80" y="319" font-size="14" font-family="Arial" ></text>
+    <text id="DatumE"  x="620" y="319" font-size="14" font-family="Arial" ></text>
+    <text id="ZeitE"  x="695" y="319" font-size="14" font-family="Arial" ></text>
+    
+<!--
+     <circle cx="200" cy="200" r="4" fill="#c32e04"></circle>
+     <text x="210" y="220" fill="darkslategray">(200,200)</text>
+-->
+ </svg>
+ <!-- bei width 740 können 12 Stunden dargestellt werden   -->
+ <svg id="WeDat_2" width="740" height="320" >
+    <rect width="740" height="320" style="fill:rgb(255,255,255);stroke-width:2;stroke:rgb(0,0,0)" />
+   
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="20" height="20" x="0" y="0">
+    <path d="M0,0 v20 h20" stroke="#57c4ff" fill="none" /> </pattern>
+    <marker id="markerArrow" markerWidth="130" markerHeight="13" refx="2"
+         refy="6" orient="auto">
+    <path d="M0,2 l8,4 l-8,4" fill="none" stroke="red" stroke-width="1" /> </marker>
+      
+    <text id="mitteT_2" x="3" y="155" font-size="14" font-family="Arial"></text>
+    
+    <rect id="DatBereich_2" x="40" y="0" width="700" height="300" fill="url(#grid)"></rect>
+    <line id="lineMaus_SVG_2" stroke-width="1" stroke="blue" />
+    
+    <path class="axis" d="M40,300 v-290" />
+    <path class="axis" d="M0,300 h730" />
+    <polyline id="polyline_2"  style="fill:none;stroke-width:1"/>
+    
+    <text id="maxWert_2"  x="3" y="12" font-size="14" font-family="Arial" ></text>
+    <text id="Dim_2"  x="7" y="25" font-size="14" font-family="Arial" ></text>
+    <text id="minWert_2"  x="3" y="300" font-size="14" font-family="Arial" ></text>
+
+    <text id="DatumA_2"  x="5" y="319" font-size="14" font-family="Arial" ></text>
+    <text id="ZeitA_2"  x="80" y="319" font-size="14" font-family="Arial" ></text>
+    <text id="DatumE_2"  x="620" y="319" font-size="14" font-family="Arial" ></text>
+    <text id="ZeitE_2"  x="695" y="319" font-size="14" font-family="Arial" ></text>
+    
+<!--
+     <circle cx="200" cy="200" r="4" fill="#c32e04"></circle>
+     <text x="210" y="220" fill="darkslategray">(200,200)</text>
+-->
+ </svg>
+ 
+ </head>
+    
+<br>
+     <button class="button button1" onclick=WetterDatenKurveDarstellen("Luftdruck")>Luftdruck</button>
+     <button class="button button2" onclick=WetterDatenKurveDarstellen("Luftfeuchtigkeit")>Luftfeuchtigkeit</button>
+     <button class="button button3" onclick=WetterDatenKurveDarstellen("Temperatur")>Temperatur</button>
+     <button class="button button4" onclick=WetterDatenKurveDarstellen("Luftqualität")>Luftqualität</button>
+     <button class="button button5">Black</button>
+          
+  
+ 
+  
+          <form name="File_up" style=font-size: 30px>
+              <select id="Files_select" onchange="MessZeitDarstellen()" >  <!--Call run() function-->
+                  <option value="tail-720-Zeilen_RPi-4B_Loc_Solar.php">letzten 12 Stunden</option>
+                  <option value="tail-1440-Zeilen_RPi-4B_Loc_Solar.php">letzten 24 Stunden</option>
+              </select>
+              
+              <form naname="DatenSchleife">
+                  <select id="Intervall" onchange="neueDatenlesen()" >        <!--Call run() function-->
+                      <option value="Wetterdaten_lesen">Zeitintervall lesen einschalten</option>
+                      <option value="jede_Minute_lesen">Zeitintervall  lesen ausschalten</option>
+                  </select>
+              </form>
+              
+              <button  id= WDS class="button button1" onclick="Wetterdaten_lesen()">Wetterdaten lesen</button>
+              
+    <!-- XXXXXXXXXXXXXXXXX  Call run() function  XXXXXXXXXXXX-->
+             <!-- <button  id= WDS class="button button1" onclick="File_INFO()">Info vom File</button> -->
+            <!-- <button  id= WDS class="button button1" onclick="WetterDaten_1_letzte_Daten_ausFile_lesen()">Info vom File</button> -->
+            <button  id= WDS class="button button1" onclick="neuFile_INFO()">Info vom File_1</button>
+              
+              <!-- <button  id= WDS class="button button1" onclick="File_INFO_2()">Info vom File_2</button> -->
+              <button  id= WDS class="button button1" onclick="neuFile_INFO_2()">Info vom File_2</button>
+              
+              <!-- 9. Septemberi 2025 neu -->
+              <!-- Nur die Felder    111111 -->
+              <form id="wetterForm">
+                  <div id="wetterFormFields">
+                      <div class="form-group">
+                          <label for="dir">Verzeichnis:</label>
+                          <input type="text" name="dir" value="/home/falk/Wetter/">
+                      </div>
+                      
+                      <div class="form-group">
+                          <label for="file">Dateiname:</label>
+                          <input type="text" name="file" value="192.168.44.70-WetterDaten.txt">
+                      </div>
+                      
+                      <div class="form-group">
+                          <label for="tag">Tag:</label>
+                          <input type="text" name="tag" value="">
+                      </div>
+                      
+                      <div class="form-group">
+                          <label for="prog">Programm-Pfad:</label>
+                         <input type="text" name="prog" value="/home/falk/Wetter/Wetter_Programme/WetterDaten_aufbereiten_Tag/bin/Debug/./WetterDaten_aufbereiten_Tag">
+                          <!--  <input type="text" name="prog" value="/home/falk/Wetter/Wetter_Programme/WetterDaten_aufbereiten/bin/Debug/./WetterDaten_aufbereiten">  -->
+                      </div>
+                  </div>
+                  
+                  <!-- Nur der "Daten abrufen"-Button im Formular -->
+                  <div class="button-row">
+                      <button type="submit">Daten abrufen</button>
+                      <button type="button" id="weiterButton">WeiterDaten 1 abrufen</button>
+                  </div>
+              </form>
+                            
+              <!-- Nur die Felder 222222222-->
+              <form id="XX">
+                  <div id="wetterFormFields">
+                      <div class="form-group">
+                          <label for="dir">Verzeichnis:</label>
+                          <input type="text" name="dir" value="/home/falk/Wetter/">
+                      </div>
+                      
+                      <div class="form-group">
+                          <label for="file">Dateiname:</label>
+                          <input type="text" name="file" value="192.168.44.43-WetterDaten.txt">
+                      </div>
+                      
+                      <div class="form-group">
+                          <label for="tag">Tag:</label>
+                          <input type="text" name="tag" value="">
+                      </div>
+                      
+                      <div class="form-group">
+                          <label for="prog">Programm-Pfad:</label>
+                          <input type="text" name="prog" value="/home/falk/Wetter/Wetter_Programme/WetterDaten_aufbereiten_Tag/bin/Debug/./WetterDaten_aufbereiten_Tag">
+                          <!-- <input type="text" name="prog" value="/home/falk/Wetter/Wetter_Programme/WetterDaten_aufbereiten/bin/Debug/./WetterDaten_aufbereiten">  -->
+                      </div>
+                  </div>
+                                    
+                  <!-- Nur der "Daten abrufen"-Button im Formular -->
+                  <div class="button-row">
+                      <button type="submit">Wetterdaten 2 abrufen</button>
+                      <button type="button" id="weiterButton_2">Weiterverarbeiten</button>
+                  </div>
+              </form>
+              
+              <!-- Ausgabe 1111111111111 Daten der letzten 24 Stunden-->
+              <div id="output"></div>
+              <div id="verarbeitung"></div>
+              // <p id="output"></p>
+
+              <!-- Ausgabe 2222222 Daten der letzten 24 Stunden-->
+              <div id="output_3"></div>
+              <div id="verarbeitung_2"></div>
+              //<p id="output_3"></p>
+              
+              <!-- 9. September 2025 neu -->
+              <!--  nachlesen Gestaltung der "Knöpfe"
+              https://www.w3schools.com/css/tryit.asp?filename=trycss_buttons_hover
+              -->
+              
+              <!-- für Kontrollanzeigen währen des programmierens -->
+              <p id="sss_1">sss_1</p>
+              <p id="sss_2">sss_2</p>
+              <p id="sss_3">sss_3</p>
+              <p id="sss_4">sss_4</p>
+              <p id="sss_5">sss_5</p>
+              <p id="sss_6">sss_6</p>
+              
+              <!-- Ende der "Programmierung" der Darstellung  -->
+              
+              <!--  script  script  script  script  script  script  script  script  script  script  script  -->
+              <script>
+                  
+                  document.getElementById("flex_Zeit").innerHTML = "123";
+                  document.getElementById("flex_Zeit_2").innerHTML = "345";
+                  
+                  // Variable werden definiert xxxxxxxxxxxxxxxxxxxxxxxxxxx
+                  // Maus aktivieren
+                  /*    var SVG_WeDat = document.getElementById("WeDat");
+                   //var pt = SVG_WeDat.createSVGPoint();
+                   SVG_WeDat.addEventListener("mousedown", ZeigeKoordinaten_SVG_WeDat, false);
+                   */
+                  var RechtDat = document.getElementById("DatBereich");
+                  RechtDat.addEventListener("mousedown", ZeigeKoordinaten_SVG_Dat, false);
+                  let LinieMaus = document.getElementById("lineMaus_SVG");
+                  
+                  var RechtDat = document.getElementById("DatBereich_2");
+                  RechtDat.addEventListener("mousedown", ZeigeKoordinaten_SVG_Dat_2, false);
+                  let LinieMaus_2 = document.getElementById("lineMaus_SVG_2");
+                  
+                  let X_SVG_WeDat = 740;          // width = maximale x-Richtung
+                  let Y_SVG_WeDat = 320;          // hight = maximale y-Richtung
+                  let X_DatenAnfang = 40;            // Platz für Beschriftung in x-Richtung
+                  let Y_Beschriftung = 20;            // Platz für Beschriftung in y-Richtung
+                  let X_DatenBereich = X_SVG_WeDat - X_DatenAnfang;     // Datenbereich in  x-Richtung
+                  let Y_DatenBereich = Y_SVG_WeDat - Y_Beschriftung;     // Datenbereich in  y-Richtung
+                  
+                  let Hoehe_Messort_Korrektur_Monti = 350. / 8.;          // die Höhe / 8
+                  let Hoehe_Messort_Korrektur_Kirchberg = 90 / 8;
+                  //let Höhe_NN = Hoehe_Messort_Korrektur_Kirchberg;
+                  let Höhe_NN = Hoehe_Messort_Korrektur_Monti;
+                  
+                  // Position der Daten im Array der Wetterdaten
+                  let DatumDat = 0,                   DatumDat_2 = 0;
+                  let ZeitDat = 1,                        ZeitDat_2 = 1;
+                  let ip_Datenquelle = 2,            ip_Datenquelle_2 = 2;
+                  // Zähler Messung = 3
+                  let TempDat = 4,                      TempDat_2 = 4;
+                  let FeuchtDat = 5,                    FeuchtDat_2 = 5;
+                  let LuftdruckDat = 6,                LuftdruckDat_2 = 6;
+                  let LuftdruckDat_0 = 7,            LuftdruckDat_0_2 = 9;
+                  let LuftqualiDat =  8,                LuftqualiDat_2 = 8;
+                  let LuftqualiDatText = 9,           LuftqualiDatText_2 = 9;
+                  // let LPG_Dat = 10;        // Diese 3 Daten können von
+                  //let CO_Dat = 11;           // einem anderen Sensor
+                  //let SMO_Dat = 12;        // kommen
+                  //var phpFile_2 =  "tail-720-Zeilen_RPi-4B_Loc_A_Solar.php";
+                  // Wenn das Array der Daten 13 Daten hat
+                  // sind alle Daten übertragen worden;
+                  let nDateninZeile = 11,    nDateninZeile_2 = 11;
+                  
+                  let arrWetterDaten,         arrWetterDaten_2,                     // Array der gemessenen Daten
+                  nZeilen = 0,                      nZeilen_2,                                  // Anzahl der Datensätze bzw. Zeilen im Array
+                  arrPolylineTemp,        arrPolylineTemp_2,                   // Linie der gemessenen Daten im SVG
+                  arrPolylineFeucht,      arrPolylineFeucht_2,
+                  arrPolylineDruck,       arrPolylineDruck_2,
+                  arrPolylineLuftquali,   arrPolylineLuftquali_2,
+                  aktuelleKurve,            aktuelleKurve_2;
+                  
+                  // Maximaler- und Minimalerwert
+                  let Temp_max, Temp_mitte, Temp_min, Feucht_max, Feucht_min,
+                  LuftDruck_max, LuftDruck_min, LuftQuali_max, LuftQuali_min;
+                  
+                  let Temp_max_2, Temp_mitte_2, Temp_min_2, Feucht_max_2, Feucht_min_2,
+                  LuftDruck_max_2, LuftDruck_min_2, LuftQuali_max_2, LuftQuali_min_2;
+                  
+                  let DatumA, ZeitA, DatumE, ZeitE, select_DarstellZeit, select_Index_Nr,
+                  nteDatum = 1, select_DatenSchleife, Schleife, eineKommastelle;
+                  
+                  let DatumA_2, ZeitA_2, DatumE_2, ZeitE_2, select_DarstellZeit_2, select_Index_Nr_2,
+                  nteDatum_2 = 1, select_DatenSchleife_2, Schleife_2, eineKommastelle_2;
+                  
+                  let lengthArrWetterDaten,       lengthArrWetterDaten_2;
+                  //var TestVariable_1;
+                  //var TestVariable_2;
+                  let TestVariable_3 = 0;
+                  //var ai;
+                  let Pfeil_nach_oben = "↑";
+                  let Pfeil_nach_unten = "↓";
+                  // Zeitschleife
+                  let Zeitschleife;       // = setInterval(startSchleife_lesen, 20000);
+                  let arrTestDaten  = ' ';
+                  
+                  // überprüfen ob notwendig
+                  let Ergebnis = '',  Ergebnis_2 = ".";
+                  let zeilen, zeilen_2;
+                  let alleZeilen, alleZeilen_2;
+                  let FileInfoString,FileInfoString_2;
+                  let INFO_1 = 0;
+                  
+                  
+                  
+                  
+                  
+                  
+                  // Variable  definieren  ENDE      xxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+                  // <<<<<<<<<<<<<<<<<< Wetterdaten lesen Anfang >>>>>>>>>>>>>>>>>>>>>>>>>>>
+ 
+                   MessZeitDarstellen();
+//                  document.getElementById("sss_1").innerHTML = "Start Wetter:   " + phpFile;
+                  
+                   function WetterDatenKurveDarstellen(welcheDaten) {
+                      if(nZeilen > 0) WetterDatenKurve_1(welcheDaten);
+                      if(nZeilen_2 > 0) WetterDatenKurve_2(welcheDaten);
+                      //WetterDatenKurve_2(welcheDaten);
+                  }
+                 
+                  function  FarbeFuerTemperaturWert(TempWert) {
+                      if(TempWert  <= 0 ) {
+                          Farbe = "blue";
+                      } else if(TempWert  > 0 && TempWert < 15)  {
+                          Farbe = "green";
+                      }  else if(TempWert >= 15 &&   TempWert < 25)  {
+                          Farbe = "#e6b800";
+                      } else if(TempWert  >= 25 &&   TempWert < 30) {
+                          Farbe = "Orange";
+                      } else if(TempWert  >= 30 ) {
+                          Farbe = "red";
+                      }
+                      return Farbe;
+                  }
+                  /*
+                   function FarbeFuerLuftQualitaet (LuftWert) {
+                   
+                   if(LuftWert == "sehr_ungesund") Farbe = " black";
+                   else if( LuftWert == "ungesund") Farbe = "bown";
+                   else if (LuftWert == "ungesund_für_empfindliche_Menschen") Farbe = "yellow";
+                   else if (LuftWert == "mittelmäßig") Farbe = "green";
+                   else if(LuftWert == "gut") Farbe = "green";
+                   
+                   }
+                   */
+                  
+                  function ZeigeKoordinaten_SVG_Dat(event) {
+                   // Zeigt die Koordinaten an, dient der Fehlersuche
+                   //   document.getElementById("sss_2").innerHTML = "event: "  + aktuelleKurve;
+                      
+                      let x = event.offsetX;
+                      let y = event.offsetY;
+                      let coords = "X coords: " + x + ", Y coords: " + y;
+                      
+                      // im svg wird durch eine Linie an der Positin der Maus angezeigt
+                      LinieMaus.setAttribute("x1", x);
+                      LinieMaus.setAttribute("x2", x);
+                      LinieMaus.setAttribute("y1", 0);
+                      LinieMaus.setAttribute("y2", 300);
+                      
+                      document.getElementById("sss_3").innerHTML = coords + "   SVG_WeDat:   ";
+                      xPixel = (x - 40) *nteDatum;
+                      let Datum = arrWetterDaten[xPixel][DatumDat];
+                      let Zeit = arrWetterDaten[xPixel][ZeitDat];
+                      
+                      
+                      document.getElementById("Quelle1").innerHTML = arrWetterDaten[nZeilen-2][ip_Datenquelle] ;
+                      //document.getElementById("TextKurve").innerHTML = aktuelleKurve;
+                      document.getElementById("Datum").innerHTML = Datum + "   " + Zeit;
+                      
+                      switch (aktuelleKurve) {
+                          case "Temperatur":
+                          Wert = arrWetterDaten[xPixel][TempDat]  + " °C";
+                          break;
+                          case ("Luftdruck"):
+                          Wert = arrWetterDaten[xPixel][LuftdruckDat] + " hPa";
+                          break;
+                          case ("Luftfeuchtigkeit"):
+                          Wert = arrWetterDaten[xPixel][FeuchtDat] + " %";
+                          break;
+                          case ("Luftqualität"):
+                          Wert = arrWetterDaten[xPixel][LuftqualiDat] + " Ω " + arrWetterDaten[xPixel][LuftqualiDatText];
+                          break;
+                      }
+                      if(aktuelleKurve == "Temperatur") {
+                          document.getElementById("Daten").innerHTML =  Wert;
+                          document.getElementById("Daten").style.color =    FarbeFuerTemperaturWert(arrWetterDaten[xPixel][TempDat]);
+                      } else {
+                          document.getElementById("Daten").innerHTML =  Wert;
+                      }
+                  }
+                  // XXXX
+                  function ZeigeKoordinaten_SVG_Dat_2(event) {
+                      document.getElementById("sss_2").innerHTML = "event: "  + aktuelleKurve;
+                      
+                      let x = event.offsetX;
+                      let y = event.offsetY;
+                      let coords = "X coords: " + x + ", Y coords: " + y;
+                      
+                      // im svg wird durch eine Linie an der Positin der Maus angezeigt
+                      LinieMaus_2.setAttribute("x1", x);
+                      LinieMaus_2.setAttribute("x2", x);
+                      LinieMaus_2.setAttribute("y1", 0);
+                      LinieMaus_2.setAttribute("y2", 300);
+                      
+                      document.getElementById("sss_4").innerHTML = coords + "   SVG_WeDat_2:   ";
+                      xPixel = (x - 40) *nteDatum;
+                      let Datum2 = arrWetterDaten_2[xPixel][DatumDat];
+                      let Zeit2 = arrWetterDaten_2[xPixel][ZeitDat];
+                      
+                      document.getElementById("Quelle2").innerHTML = arrWetterDaten_2[nZeilen-2][ip_Datenquelle] ;
+                      document.getElementById("TextKurve2").innerHTML = aktuelleKurve;
+                      document.getElementById("Datum2").innerHTML = Datum2 + "   " + Zeit2;
+                      
+                      switch (aktuelleKurve) {
+                          case "Temperatur":
+                          Wert = arrWetterDaten_2[xPixel][TempDat]  + " °C";
+                          break;
+                          case ("Luftdruck"):
+                          Wert = arrWetterDaten_2[xPixel][LuftdruckDat] + " hPa";
+                          break;
+                          case ("Luftfeuchtigkeit"):
+                          Wert = arrWetterDaten_2[xPixel][FeuchtDat] + " %";
+                          break;
+                          case ("Luftqualität"):
+                          Wert = arrWetterDaten_2[xPixel][LuftqualiDat] + " Ω " + arrWetterDaten[xPixel][LuftqualiDatText];
+                          break;
+                      }
+                      if(aktuelleKurve == "Temperatur") {
+                          document.getElementById("Daten2").innerHTML =  Wert;
+                          document.getElementById("Daten2").style.color =    FarbeFuerTemperaturWert(arrWetterDaten_2[xPixel][TempDat]);
+                      } else {
+                          document.getElementById("Daten2").innerHTML =  Wert;
+                      }
+                  }
+                  
+                  
+                  function neueDatenlesen() {
+                      let selectiert_S= Intervall;
+                      select_DatenSchleife = selectiert_S.selectedIndex;
+                      //Schleife = selectiert_S[selectiert.selectedIndex].text;
+                      
+                      document.getElementById("sss_5").innerHTML = "Schleife: " + Schleife  +    "  select_DatenSchleife: " + select_DatenSchleife;
+                      
+                      switch (select_DatenSchleife) {
+                          case 0:
+                          clearInterval(Zeitschleife);
+                          document.getElementById("sss_5").innerHTML = "Schleife Wetterdaten lesen aus" + "   " + TestVariable_3++;
+                          document.getElementById("WDS").innerHTML = "Wetterdaten lesen";
+                          break;
+                          
+                          case 1:
+                          Zeitschleife = setInterval(Wetterdaten_lesen, 20000);
+                          document.getElementById("sss_5").innerHTML = "Schleife Wetterdaten lesen an";
+                          document.getElementById("WDS").innerHTML = "Wetterdaten werden kontinutierlich gelesen";
+                          break;
+                      }
+                  }
+                  
+                  function MessZeitDarstellen() {                       // Subroutine
+                      let selectiert = File_up.Files_select;
+                      select_Index_Nr = selectiert.selectedIndex;
+                      phpFile = selectiert[selectiert.selectedIndex].value;   // hier wird der Nahme des Files gelesen
+                      select_DarstellZeit = selectiert[selectiert.selectedIndex].text;
+                      
+                      switch (select_Index_Nr) {
+                          case 0:
+                          nteDatum = 1;
+                          //phpFile_2 =  "tail-720-Zeilen_RPi-4B_Loc_A_Solar.php";
+                          phpFile_2 = "tail-720-Zeilen_RPi-4B_neu.php";
+                          break;
+                          case 1:
+                          nteDatum = 2;
+                          //phpFile_2 =  "tail-1440-Zeilen_RPi-4B_Loc_A_Solar.php";
+                          phpFile_2 = "tail-1440-Zeilen_RPi-4B-neu.php";
+                          break;
+                      }
+                      //document.getElementById("sss_6").innerHTML ="phpFile: " +  phpFile + "  | " + select_Index_Nr + "  |  " + nteDatum;  // Kontrolle
+                      //document.getElementById("sss_5").innerHTML ="phpFile_2: " +  phpFile_2 + "  | " + select_Index_Nr + "  |  " + nteDatum;  // Kontrolle
+                  }
+
+              </script>
+              
+<!-- Dies sind die function mit denen das html-Programm funktioniert die
+       Wetterdaten darzustellen
+-->
+              <body>
+                <script  src="js/WetterDaten_1_letzte_Daten_ausFile_lesen.js"></script>
+                <script  src="js/WetterDaten_2_letzte_Daten_ausFile_lesen.js"></script>
+                <script src="js/WetterDatenKurve_1"></script>
+                <script src="js/WetterDatenKurve_2"></script>
+                <script src="js/File_INFO.js"></script>
+                <script src="js/File_INFO_2.js"></script>
+                
+                <script src="js/neuFile_INFO.js"></script>
+                <script src="js/neuFile_INFO_2.js"></script>
+              </body>
+              
+
+              
+</html>
+
+
